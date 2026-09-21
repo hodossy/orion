@@ -17,3 +17,17 @@ substitutions:
 
 packages:
   base: !include ./devices/sonoff-4ch-r3-recirculation-pump.yaml
+  switch: !include
+    file: ./common/switch.yaml
+    vars:
+      switch_id: water_meter_power
+      switch_name: "Vízóra tápellátás"
+      source_id: relay_4
+
+# esphome:
+#   on_boot:
+#     - priority: -100
+#       then:
+#         - delay: 1s
+#         - switch.turn_on: water_meter_power
+
