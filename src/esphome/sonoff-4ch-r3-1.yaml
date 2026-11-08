@@ -24,10 +24,10 @@ packages:
       switch_name: "Vízóra tápellátás"
       source_id: relay_4
 
-# esphome:
-#   on_boot:
-#     - priority: -100
-#       then:
-#         - delay: 1s
-#         - switch.turn_on: water_meter_power
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - delay: 1s
+        - switch.turn_on: water_meter_power
 
