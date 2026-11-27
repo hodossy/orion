@@ -1,0 +1,136 @@
+---
+substitutions:
+  project_name: LED Controller
+  project_version: "1"
+
+globals:
+  - id: color_temp_state
+    type: int
+    restore_value: false
+    initial_value: '0' # 0: warm, 1: neutral, 2: cold
+  - id: dim_direction
+    type: int
+    restore_value: false
+    initial_value: '0' # 0: asc, 1: desc
+
+${btn_type}:
+  - id: !extend ${btn_id}
+    on_multi_click:
+      - timing:
+          - ON for 50ms to 350ms
+          - OFF for at least 200ms
+        then:
+          - logger.log: Click!
+          - script.execute: cycle_color_temp
+      - timing:
+          - ON for 50ms to 350ms
+          - OFF for at most 200ms
+          - ON for 50ms to 350ms
+          - OFF for at least 200ms
+        then:
+          - logger.log: Double Click!
+          - light.turn_off: ${light_id}
+      - timing:
+          - ON for at least 1s
+        then:
+          - logger.log: Holding button!
+          - script.execute: cycle_brightness
+      - timing:
+          - ON for at least 1s
+          - OFF for at least 50ms
+        then:
+          - logger.log: Hold released!
+          - script.stop: cycle_brightness
+
+script:
+  # cyle: OFF -> neutral -> cold -> warm -> OFF
+  - id: cycle_color_temp
+    then:
+      - if:
+          condition:
+            light.is_off: ${light_id}
+          then:
+            - globals.set:
+                id: color_temp_state
+                value: '1'
+            - light.turn_on:
+                id: ${light_id}
+                brightness: 1.0
+                color_temperature: ${neutral_white_color_temperature}
+            - logger.log: OFF -> Neutral
+            - script.stop: cycle_color_temp
+      - if:
+          condition:
+            lambda: |-
+              auto mode = id(${light_id}).remote_values.get_color_mode();
+              return mode == light::ColorMode::RGB;
+          then:
+            - globals.set:
+                id: color_temp_state
+                value: '1'
+            - light.turn_on:
+                id: ${light_id}
+                color_temperature: ${neutral_white_color_temperature}
+            - logger.log: RGB -> Neutral
+            - script.stop: cycle_color_temp
+      - if:
+          condition:
+            lambda: "return 0 == id(color_temp_state);"
+          then:
+            - light.turn_off: ${light_id}
+            - logger.log: Warm -> OFF
+            - script.stop: cycle_color_temp
+      - if:
+          condition:
+            lambda: "return 1 == id(color_temp_state);"
+          then:
+            - globals.set:
+                id: color_temp_state
+                value: '2'
+            - light.turn_on:
+                id: ${light_id}
+                color_temperature: ${cold_white_color_temperature}
+            - logger.log: Neutral -> Cold
+            - script.stop: cycle_color_temp
+      - if:
+          condition:
+            lambda: "return 2 == id(color_temp_state);"
+          then:
+            - globals.set:
+                id: color_temp_state
+                value: '0'
+            - light.turn_on:
+                id: ${light_id}
+                color_temperature: ${warm_white_color_temperature}
+            - logger.log: Cold -> Warm
+            - script.stop: cycle_color_temp
+
+  - id: cycle_brightness
+    then:
+      - while:
+          condition:
+            ${btn_type}.is_on: ${btn_id}
+          then:
+            - light.dim_relative:
+                id: ${light_id}
+                relative_brightness: !lambda "return id(dim_direction) > 0 ? -0.05 : 0.05;"
+                brightness_limits:
+                  min_brightness: 0.05
+                transition_length: 250ms
+            - if:
+                condition:
+                  lambda: "return 1.0 == id(${light_id}).current_values.get_brightness();"
+                then:
+                  - globals.set:
+                      id: dim_direction
+                      value: '1'
+                  - logger.log: Change dim direction to 1 (desc)
+            - if:
+                condition:
+                  lambda: "return 0.05 == id(${light_id}).current_values.get_brightness();"
+                then:
+                  - globals.set:
+                      id: dim_direction
+                      value: '0'
+                  - logger.log: Change dim direction to 0 (asc)
+            - delay: 250ms

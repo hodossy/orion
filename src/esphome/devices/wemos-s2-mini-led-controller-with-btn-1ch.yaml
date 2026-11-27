@@ -1,0 +1,27 @@
+---
+substitutions:
+  led_ch1_touch_btn_pin: GPIO12
+  led_ch1_pin: GPIO11
+  led_backup_pin: GPIO10
+
+packages:
+  device: !include ./esp32/wemos-s2-mini-base.yaml
+  use_case: !include
+    file: ../common/led-controller.yaml
+    vars:
+      btn_type: binary_sensor
+      btn_id: ${led_ch1_touch_btn_id}
+      light_id: ${led_ch1_id}
+  touch_btn: !include
+    file: ./sensors/touch-ttp223.yaml
+    vars:
+      id: ${led_ch1_touch_btn_id}
+      name: "${friendly_name} ${led_ch1_touch_btn_name}"
+      gpio_pin: ${led_ch1_touch_btn_pin}
+  led: !include
+    file: ./leds/ws2805.yaml
+    vars:
+      led_id: ${led_ch1_id}
+      led_name: "${friendly_name} ${led_ch1_name}"
+      led_pin: ${led_ch1_pin}
+      pixel_count: ${led_ch1_pixel_count}

@@ -1,0 +1,12 @@
+---
+substitutions: {}
+
+binary_sensor:
+  - platform: gpio
+    id: ${id}
+    pin:
+      number: ${gpio_pin}
+      mode: INPUT_PULLDOWN
+    name: "${name}"
+    filters:
+      - delayed_on_off: 10ms

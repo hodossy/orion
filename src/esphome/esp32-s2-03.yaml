@@ -2,6 +2,11 @@
 substitutions:
   name: "esp32-s2-03"
   friendly_name: ESP32 S2 3
+  led_ch1_id: led_munkapult
+  led_ch1_name: "Munkapult LED"
+  led_ch1_pixel_count: 20
+  led_ch1_touch_btn_id: touch_btn_1
+  led_ch1_touch_btn_name: "Munkapult led kapcsoló"
 
 packages:
-  base: !include ./devices/wemos-s2-mini-onboarding.yaml
+  base: !include ./devices/wemos-s2-mini-led-controller-with-btn-1ch.yaml

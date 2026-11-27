@@ -1,0 +1,31 @@
+---
+substitutions: 
+  cold_white_color_temperature: 6500K
+  warm_white_color_temperature: 3000K
+  neutral_white_color_temperature: 4500K
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/babeinlovexd/ESPHOME-WS2805
+      ref: main
+    components: [ ws2805 ]
+
+light:
+  - platform: ws2805
+    id: ${led_id}
+    name: "${led_name}"
+    pin: ${led_pin}
+    num_leds: ${pixel_count} # Total number of LEDs on the strip
+    channel_order: RGBWWCW
+    color_interlock: true
+    constant_brightness: false
+    cold_white_color_temperature: ${cold_white_color_temperature}
+    warm_white_color_temperature: ${warm_white_color_temperature}
+    cct_transition_speed: 0s
+    dithering: true
+    gamma_correct: 2.2
+    effects:
+      - addressable_rainbow:
+      - addressable_scan:
+      - addressable_twinkle:
